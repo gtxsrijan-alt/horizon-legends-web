@@ -49,6 +49,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a class="nav-link" href="#features">Features</a></li>
         <li><a class="nav-link" href="#world">World</a></li>
+        <li><a class="nav-link" href="#play">Play</a></li>
         <li><a class="nav-link" href="#gallery">Gallery</a></li>
         <li><a class="nav-link" href="#download">Download</a></li>
       </ul>
@@ -66,8 +67,10 @@
     <div class="mobile-menu glass-surface" id="mobile-menu" hidden>
       <a class="mobile-link" href="#features">Features</a>
       <a class="mobile-link" href="#world">World</a>
+      <a class="mobile-link" href="#play">Play in Browser</a>
       <a class="mobile-link" href="#gallery">Gallery</a>
       <a class="mobile-link" href="#download">Download</a>
+      <button class="btn btn-glass sheen mobile-cta" type="button" data-open-play>Play Browser Demo</button>
       <a class="btn btn-primary sheen mobile-cta" href="#download">Get Game — v0.1 Alpha</a>
     </div>
   </header>
@@ -93,6 +96,13 @@
           </p>
 
           <div class="hero-ctas hero-enter">
+            <button class="btn btn-play-hero magnetic sheen" type="button" data-open-play>
+              <span class="play-dot" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                <path d="M7 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 7 5.2Z" />
+              </svg>
+              <span>Play in Browser</span>
+            </button>
             <a class="btn btn-primary btn-lg magnetic sheen" href="#download" data-focus-card="android-card">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="6" y="3" width="12" height="18" rx="3" />
@@ -454,6 +464,66 @@
       </div>
     </section>
 
+    <!-- 3.5 Browser Playable Drift & Loop Demo -->
+    <section class="section" id="play" aria-labelledby="play-title">
+      <div class="container">
+        <div class="glass-card play-banner sheen reveal">
+          <div class="play-banner-copy">
+            <div class="eyebrow glass-pill play-eyebrow">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Instant HTML5 · Lazy-Loaded · Zero Install</span>
+            </div>
+            <h2 id="play-title" class="section-title play-title">Drive the loop right in your browser.</h2>
+            <p class="play-desc">
+              Godot 4 Forward+ Vulkan requires native hardware for full 3D clearcoat reflections — so this lightweight <strong>Browser Drift &amp; Loop Demo</strong> runs instantly on HTML5 Canvas using the exact <strong>~2.8 km</strong> spline from <code>road_network.gd</code>. Drift with <kbd>Space</kbd>, swap cars with <kbd>G</kbd>, and chase lap &amp; speed-trap records.
+            </p>
+            <div class="play-actions">
+              <button class="btn btn-primary btn-lg magnetic sheen" type="button" data-open-play>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M7 5.2v13.6a1 1 0 0 0 1.52.85l11-6.8a1 1 0 0 0 0-1.7l-11-6.8A1 1 0 0 0 7 5.2Z" />
+                </svg>
+                <span>Launch Browser Demo</span>
+              </button>
+              <div class="play-fallback-row">
+                <a class="btn btn-glass magnetic sheen" href="#download" data-focus-card="linux-card">Full Linux PC Build</a>
+                <a class="btn btn-glass magnetic sheen" href="#download" data-focus-card="android-card">Android APK</a>
+              </div>
+            </div>
+            <p class="play-note">
+              Loads only when you click Launch — zero impact on initial page load. Ready for a future Godot 4 <em>Compatibility (WebGL2)</em> single-threaded export.
+            </p>
+          </div>
+
+          <div class="play-banner-visual" aria-hidden="true">
+            <div class="play-preview-frame">
+              <img
+                src="./assets/gallery-bmw-m8.webp"
+                width="960"
+                height="540"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+              <div class="play-preview-overlay">
+                <button class="play-orb" type="button" tabindex="-1" data-open-play>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M7.5 5.4v13.2a1 1 0 0 0 1.52.85l10.6-6.6a1 1 0 0 0 0-1.7l-10.6-6.6a1 1 0 0 0-1.52.85Z" />
+                  </svg>
+                </button>
+                <span class="play-preview-meta">BMW M8 · Mustang GT · ~2.8 km Loop · 60 FPS</span>
+              </div>
+            </div>
+            <ul class="play-chips">
+              <li>WASD / Arrows</li>
+              <li>Space · Drift</li>
+              <li>G · Swap Car</li>
+              <li>Touch Controls</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 4. Screenshots & Renders Showcase -->
     <section class="section" id="gallery" aria-labelledby="gallery-title">
       <div class="container">
@@ -774,6 +844,97 @@
       <p class="release-hint">
         After uploading, paste your real download URL into <code>RELEASE_CONFIG</code> at the top of <code>app.js</code> (or re-run <code>./deploy.sh</code>).
       </p>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Play in Browser Modal (Lazy-Loads drift-demo.js or Godot Web iframe) -->
+  <dialog id="play-dialog" class="glass-dialog play-dialog" aria-labelledby="play-dialog-title">
+    <div class="play-shell glass-surface" id="play-shell">
+      <!-- Top Frosted Controls Bar -->
+      <div class="play-topbar">
+        <div class="play-topbar-left">
+          <h3 id="play-dialog-title" class="play-modal-title">HORIZON <span>DEMO</span></h3>
+          <div class="play-car-toggle" role="group" aria-label="Switch demo car">
+            <button class="hud-pill is-active" type="button" id="hud-car-bmw" data-demo-car="bmw">M8</button>
+            <button class="hud-pill" type="button" id="hud-car-mustang" data-demo-car="mustang">Mustang</button>
+          </div>
+          <span class="hud-sector" id="hud-sector">Highland Valley</span>
+        </div>
+        <div class="play-topbar-right">
+          <span class="hud-stat" id="hud-lap" title="Current Lap">00:00.00</span>
+          <span class="hud-stat hud-fps" id="hud-fps" title="Frame Rate">60 FPS</span>
+          <button class="hud-icon-btn" type="button" id="hud-lights" aria-label="Toggle headlights (L)" title="Headlights (L)">☀</button>
+          <button class="hud-icon-btn" type="button" id="hud-zoom" aria-label="Toggle camera zoom (C)" title="Zoom (C)">◎</button>
+          <button class="hud-icon-btn" type="button" id="hud-reset" aria-label="Reset car (R)" title="Reset (R)">↺</button>
+          <button class="hud-icon-btn" type="button" id="hud-fullscreen" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+          <button class="icon-btn" type="button" id="play-close" aria-label="Close browser demo">✕</button>
+        </div>
+      </div>
+
+      <!-- Canvas / Godot Iframe Stage -->
+      <div class="play-stage" id="play-stage">
+        <canvas id="drift-canvas" class="drift-canvas" aria-label="HORIZON LEGENDS playable browser drift demo"></canvas>
+        <iframe
+          id="godot-web-frame"
+          class="godot-web-frame"
+          title="HORIZON LEGENDS Godot 4 Web Export"
+          allow="fullscreen; autoplay"
+          hidden
+        ></iframe>
+
+        <!-- Lazy-load spinner overlay -->
+        <div class="play-loading" id="play-loading" hidden>
+          <div class="loading-spinner" aria-hidden="true"></div>
+          <span id="play-loading-text">Loading Horizon Drift Engine…</span>
+        </div>
+
+        <!-- Subtle floating toast inside canvas -->
+        <div class="hud-toast" id="hud-toast" hidden></div>
+
+        <!-- Bottom-right Liquid Glass Telemetry HUD -->
+        <div class="hud-telemetry" id="hud-telemetry">
+          <div class="hud-speed-row">
+            <span class="hud-speed" id="hud-speed">0</span>
+            <div class="hud-unit-col">
+              <span class="hud-gear" id="hud-gear">1</span>
+              <span class="hud-unit">KM/H</span>
+            </div>
+          </div>
+          <div class="hud-rpm-track" aria-hidden="true">
+            <div class="hud-rpm-fill" id="hud-rpm-fill"></div>
+          </div>
+          <div class="hud-sub-row">
+            <span class="hud-drift-badge" id="hud-drift-badge">DRIFT</span>
+            <span class="hud-drift-pts" id="hud-drift-pts">0 pts</span>
+            <span class="hud-best" id="hud-best-speed">Trap 0</span>
+          </div>
+        </div>
+
+        <!-- Touch Controls (shown cleanly on coarse pointer / narrow screens) -->
+        <div class="touch-controls" id="touch-controls" aria-label="Touch driving controls">
+          <div class="touch-group">
+            <button class="touch-btn" type="button" data-touch="left" aria-label="Steer left">◀</button>
+            <button class="touch-btn" type="button" data-touch="right" aria-label="Steer right">▶</button>
+          </div>
+          <div class="touch-group">
+            <button class="touch-btn touch-btn-drift" type="button" data-touch="handbrake" aria-label="Handbrake drift">DRIFT</button>
+            <button class="touch-btn" type="button" data-touch="down" aria-label="Brake or reverse">BRK</button>
+            <button class="touch-btn touch-btn-gas" type="button" data-touch="up" aria-label="Accelerate">GAS</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fallback Notice & Native Download Links -->
+      <div class="play-footer-bar">
+        <span class="play-fallback-text">
+          Lightweight HTML5 Canvas preview · Want full <strong>Godot 4 Forward+</strong> reflections &amp; 3D world?
+        </span>
+        <div class="play-footer-actions">
+          <a class="footer-pill" href="#download" data-play-exit-to="linux-card">Linux PC Build</a>
+          <a class="footer-pill" href="#download" data-play-exit-to="android-card">Android APK</a>
+          <span class="play-keys-hint"><kbd>WASD</kbd> Drive · <kbd>Space</kbd> Drift · <kbd>G</kbd> Car · <kbd>Esc</kbd> Exit</span>
+        </div>
+      </div>
     </div>
   </dialog>
 

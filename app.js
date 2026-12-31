@@ -10,12 +10,22 @@ const RELEASE_CONFIG = {
   version: "v0.1 Alpha",
   androidUrl: "",
   linuxUrl: "",
-  githubUrl: "https://github.com",
+  githubUrl: "https://github.com/gtxsrijan-alt/horizon-legends-web",
   itchUrl: "https://itch.io",
   androidCmd:
-    'gh release create v0.1-alpha horizon-legends-v0.1-alpha.apk --title "HORIZON LEGENDS v0.1 Alpha"',
+    'gh release create v0.1-alpha horizon-legends-v0.1-alpha.apk --repo gtxsrijan-alt/horizon-legends-web --title "HORIZON LEGENDS v0.1 Alpha"',
   linuxCmd:
-    'gh release create v0.1-alpha horizon-legends-v0.1-alpha-linux.tar.gz --title "HORIZON LEGENDS v0.1 Alpha"',
+    'gh release create v0.1-alpha horizon-legends-v0.1-alpha-linux.tar.gz --repo gtxsrijan-alt/horizon-legends-web --title "HORIZON LEGENDS v0.1 Alpha"',
+};
+
+/**
+ * Browser-playable mode configuration.
+ * Leave godotWebUrl empty to run the instant lazy-loaded HTML5 Canvas Drift Demo.
+ * Set to "./play/godot/index.html" once a Compatibility (WebGL2) single-threaded Godot 4 export is added.
+ */
+const BROWSER_PLAY_CONFIG = {
+  demoScriptUrl: "./play/drift-demo.js",
+  godotWebUrl: "",
 };
 
 const VEHICLES = {
@@ -675,6 +685,194 @@ function initDownloads() {
   });
 }
 
+/* --------------------------------------------------------------------------
+   8. Lazy-Loaded Play in Browser Modal (Canvas Drift Demo / Godot Web Hook)
+   -------------------------------------------------------------------------- */
+function initBrowserPlay() {
+  const dialog = document.getElementById("play-dialog");
+  if (!dialog) return;
+
+  const shell = document.getElementById("play-shell");
+  const canvas = document.getElementById("drift-canvas");
+  const iframe = document.getElementById("godot-web-frame");
+  const loading = document.getElementById("play-loading");
+  const loadingText = document.getElementById("play-loading-text");
+  const telemetry = document.getElementById("hud-telemetry");
+  const touchLayer = document.getElementById("touch-controls");
+
+  const closeBtn = document.getElementById("play-close");
+  const fsBtn = document.getElementById("hud-fullscreen");
+  const resetBtn = document.getElementById("hud-reset");
+  const lightsBtn = document.getElementById("hud-lights");
+  const zoomBtn = document.getElementById("hud-zoom");
+  const carBmwBtn = document.getElementById("hud-car-bmw");
+  const carMustangBtn = document.getElementById("hud-car-mustang");
+
+  const hudSpeed = document.getElementById("hud-speed");
+  const hudGear = document.getElementById("hud-gear");
+  const hudRpm = document.getElementById("hud-rpm-fill");
+  const hudDriftBadge = document.getElementById("hud-drift-badge");
+  const hudDriftPts = document.getElementById("hud-drift-pts");
+  const hudBestSpeed = document.getElementById("hud-best-speed");
+  const hudSector = document.getElementById("hud-sector");
+  const hudLap = document.getElementById("hud-lap");
+  const hudFps = document.getElementById("hud-fps");
+  const hudToast = document.getElementById("hud-toast");
+
+  let demoInstance = null;
+  let scriptLoadPromise = null;
+
+  function loadDemoScript() {
+    if (window.HorizonDriftDemo) return Promise.resolve();
+    if (scriptLoadPromise) return scriptLoadPromise;
+    scriptLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = BROWSER_PLAY_CONFIG.demoScriptUrl;
+      s.defer = true;
+      s.onload = () => resolve();
+      s.onerror = () => {
+        scriptLoadPromise = null;
+        reject(new Error("Could not load browser demo script."));
+      };
+      document.body.appendChild(s);
+    });
+    return scriptLoadPromise;
+  }
+
+  function updateHud(d) {
+    if (hudSpeed) hudSpeed.textContent = String(d.speed);
+    if (hudGear) hudGear.textContent = d.gear;
+    if (hudRpm) hudRpm.style.width = `${Math.round(d.rpm * 100)}%`;
+    if (hudDriftBadge) hudDriftBadge.classList.toggle("is-active", d.drifting);
+    if (hudDriftPts) hudDriftPts.textContent = `${d.driftPts.toLocaleString()} pts`;
+    if (hudBestSpeed) hudBestSpeed.textContent = `Trap ${d.bestSpeed}`;
+    if (hudSector) hudSector.textContent = d.sector;
+    if (hudLap) hudLap.textContent = d.lapTime;
+    if (hudFps) hudFps.textContent = `${d.fps} FPS`;
+    carBmwBtn?.classList.toggle("is-active", d.vehicleKey === "bmw");
+    carMustangBtn?.classList.toggle("is-active", d.vehicleKey === "mustang");
+    if (hudToast) {
+      if (d.toast) {
+        hudToast.textContent = d.toast;
+        hudToast.hidden = false;
+      } else {
+        hudToast.hidden = true;
+      }
+    }
+  }
+
+  async function openPlayModal() {
+    // Close mobile nav drawer if open
+    const mobileMenu = document.getElementById("mobile-menu");
+    const navToggle = document.getElementById("nav-toggle");
+    if (mobileMenu && !mobileMenu.hidden) {
+      mobileMenu.hidden = true;
+      navToggle?.setAttribute("aria-expanded", "false");
+    }
+
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+
+    if (BROWSER_PLAY_CONFIG.godotWebUrl) {
+      // Lazy-load future Godot 4 WebAssembly export
+      if (canvas) canvas.hidden = true;
+      if (telemetry) telemetry.hidden = true;
+      if (touchLayer) touchLayer.style.display = "none";
+      if (iframe) {
+        iframe.hidden = false;
+        if (!iframe.src) iframe.src = BROWSER_PLAY_CONFIG.godotWebUrl;
+      }
+      return;
+    }
+
+    if (iframe) iframe.hidden = true;
+    if (canvas) canvas.hidden = false;
+    if (telemetry) telemetry.hidden = false;
+    if (loading) loading.hidden = false;
+    if (loadingText) loadingText.textContent = "Loading Horizon Drift Engine…";
+
+    try {
+      await loadDemoScript();
+      if (!dialog.open) return;
+      if (loading) loading.hidden = true;
+      if (!demoInstance && canvas && window.HorizonDriftDemo) {
+        demoInstance = new window.HorizonDriftDemo(canvas, { onHud: updateHud });
+      }
+      demoInstance?.start();
+    } catch {
+      if (loadingText) {
+        loadingText.textContent = "Failed to load browser demo — please use Linux PC or Android APK below.";
+      }
+    }
+  }
+
+  function stopDemo() {
+    if (demoInstance) demoInstance.destroy();
+    if (document.fullscreenElement === shell) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  document.querySelectorAll("[data-open-play]").forEach((btn) => {
+    btn.addEventListener("click", openPlayModal);
+  });
+
+  closeBtn?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", stopDemo);
+
+  // Links inside modal footer exit cleanly and highlight target download card
+  dialog.querySelectorAll("[data-play-exit-to]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const targetId = link.getAttribute("data-play-exit-to");
+      dialog.close();
+      const card = targetId ? document.getElementById(targetId) : null;
+      if (card) {
+        document.querySelectorAll(".download-card").forEach((c) => c.classList.remove("is-highlighted"));
+        card.classList.add("is-highlighted");
+        setTimeout(() => card.classList.remove("is-highlighted"), 2600);
+      }
+    });
+  });
+
+  // Top HUD actions
+  carBmwBtn?.addEventListener("click", () => demoInstance?.switchVehicle("bmw"));
+  carMustangBtn?.addEventListener("click", () => demoInstance?.switchVehicle("mustang"));
+  resetBtn?.addEventListener("click", () => demoInstance?.resetCar(true));
+  lightsBtn?.addEventListener("click", () => demoInstance?.toggleLights());
+  zoomBtn?.addEventListener("click", () => demoInstance?.toggleZoom());
+
+  fsBtn?.addEventListener("click", () => {
+    if (!shell) return;
+    if (document.fullscreenElement === shell) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      shell.requestFullscreen?.().catch(() => {});
+    }
+  });
+
+  // Multi-touch pointer bindings for mobile controls
+  document.querySelectorAll("[data-touch]").forEach((btn) => {
+    const key = btn.getAttribute("data-touch");
+    const press = (e) => {
+      e.preventDefault();
+      btn.classList.add("is-pressed");
+      demoInstance?.setInput(key, true);
+    };
+    const release = (e) => {
+      e.preventDefault();
+      btn.classList.remove("is-pressed");
+      demoInstance?.setInput(key, false);
+    };
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("pointerleave", release);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAmbientCanvas();
   initNavbar();
@@ -683,4 +881,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initWorldMap();
   initLightbox();
   initDownloads();
+  initBrowserPlay();
 });

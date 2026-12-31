@@ -4,6 +4,7 @@ Apple iOS-inspired Liquid Glass showcase and download website for **HORIZON LEGE
 
 ## Features
 - **Floating Liquid Glass Navbar** with frosted backdrop blur, hairline milky-white borders, active section tracking, and responsive mobile drawer.
+- **Play in Browser (Lazy-Loaded)** modal & section launching the **HTML5 Canvas Drift & Loop Demo** (`play/drift-demo.js`) on the exact ~2.8 km `road_network.gd` spline — zero initial page-load lag, touch controls for mobile, and a one-line `godotWebUrl` hook for future Godot 4 WebGL2 exports (see [play/GODOT_WEB_EXPORT.md](./play/GODOT_WEB_EXPORT.md)).
 - **Hero Stage** featuring an ambient 60 FPS obsidian canvas, subtle mouse/scroll parallax, and a live switcher between the **BMW M8 Coupe** and **Ford Mustang GT** studio renders.
 - **Key Features Bento Grid** highlighting vehicle physics, the ~2.8 km open-world loop & stunts, missions/on-foot roadmap, and the custom `liquid_glass.gdshader` HUD.
 - **Interactive Grand Tour Circuit Map** plotted directly from the real `road_network.gd` Catmull-Rom spline with animated beacon tracking and clickable biome/stunt nodes.
