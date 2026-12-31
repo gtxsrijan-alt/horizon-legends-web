@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080A" />
+  <title>HORIZON LEGENDS — Open-World Driving on Godot 4</title>
+  <meta name="description" content="HORIZON LEGENDS is an open-world driving game built on Godot 4 and Blender by Srijan (SRJ Nova). Drive the BMW M8 Coupe and Ford Mustang GT across a 2.8 km closed-loop circuit." />
+  <meta property="og:title" content="HORIZON LEGENDS — Open-World Driving. Built on Godot 4." />
+  <meta property="og:description" content="Frosted Liquid Glass UI, Forward+ Vulkan reflections, six biomes, replayable sprints & stunts. Download v0.1 Alpha for Android and Linux." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="./assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HORIZON LEGENDS" />
+  <meta name="twitter:description" content="Open-World Driving. Built on Godot 4. By Srijan (SRJ Nova)." />
+  <meta name="twitter:image" content="./assets/og-preview.jpg" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2308080A'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='2'/%3E%3Cpath d='M18 46V18h6v11h16V18h6v28h-6V35H24v11z' fill='%23F5F4F0'/%3E%3Ccircle cx='32' cy='52' r='2.5' fill='%23C8323F'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="./assets/bmw-m8-cutout.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Ambient obsidian canvas background (60 FPS, pauses on hidden tab / reduced motion) -->
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- Floating Liquid Glass Navbar -->
+  <header class="site-header" id="site-header">
+    <nav class="glass-nav" aria-label="Primary navigation">
+      <a class="brand" href="#hero" aria-label="HORIZON LEGENDS home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M5 24C8.5 14 23.5 14 27 24" stroke="url(#brand-arc)" stroke-width="1.9" stroke-linecap="round" />
+            <path d="M10 22.5V9.5M22 22.5V9.5M10 15.8h12" stroke="#F5F4F0" stroke-width="2.1" stroke-linecap="round" />
+            <circle cx="16" cy="24.8" r="1.8" fill="#C8323F" />
+            <defs>
+              <linearGradient id="brand-arc" x1="5" y1="19" x2="27" y2="19" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F5F4F0" stop-opacity="0.18" />
+                <stop offset="0.5" stop-color="#F5F4F0" stop-opacity="0.72" />
+                <stop offset="1" stop-color="#C8323F" stop-opacity="0.75" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-wordmark">HORIZON <span>LEGENDS</span></span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a class="nav-link" href="#features">Features</a></li>
+        <li><a class="nav-link" href="#world">World</a></li>
+        <li><a class="nav-link" href="#gallery">Gallery</a></li>
+        <li><a class="nav-link" href="#download">Download</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a class="btn btn-nav-cta magnetic sheen" href="#download">Get Game</a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Liquid Glass Drawer -->
+    <div class="mobile-menu glass-surface" id="mobile-menu" hidden>
+      <a class="mobile-link" href="#features">Features</a>
+      <a class="mobile-link" href="#world">World</a>
+      <a class="mobile-link" href="#gallery">Gallery</a>
+      <a class="mobile-link" href="#download">Download</a>
+      <a class="btn btn-primary sheen mobile-cta" href="#download">Get Game — v0.1 Alpha</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero Section -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow glass-pill hero-enter">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>v0.1 Alpha</span>
+            <span class="eyebrow-sep" aria-hidden="true">·</span>
+            <span>Godot 4<span class="eyebrow-extra"> · Forward+ Vulkan</span></span>
+          </div>
+
+          <h1 id="hero-title" class="hero-title hero-enter">
+            HORIZON <span>LEGENDS</span>
+          </h1>
+
+          <p class="hero-subtitle hero-enter">
+            Open-World Driving. Built on Godot 4.
+          </p>
+
+          <div class="hero-ctas hero-enter">
+            <a class="btn btn-primary btn-lg magnetic sheen" href="#download" data-focus-card="android-card">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="3" width="12" height="18" rx="3" />
+                <path d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5" />
+                <path d="M10.5 18h3" />
+              </svg>
+              <span>Download for Android (APK)</span>
+            </a>
+            <a class="btn btn-glass btn-lg magnetic sheen" href="#download" data-focus-card="linux-card">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="13" rx="2.5" />
+                <path d="M8 20h8M12 17v3M12 8v5m0 0-2.2-2.2M12 13l2.2-2.2" />
+              </svg>
+              <span>Download for Linux (PC)</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Real BlenderKit Vehicle Stage with Parallax & Garage Switcher -->
+        <div class="hero-stage hero-enter" id="hero-stage">
+          <div class="stage-halo" aria-hidden="true"></div>
+          <div class="stage-crimson-rim" aria-hidden="true"></div>
+
+          <div class="stage-vehicle-wrap" id="hero-parallax">
+            <img
+              id="hero-car-img"
+              class="hero-car-img"
+              src="./assets/bmw-m8-cutout.webp"
+              width="613"
+              height="283"
+              alt="BMW M8 Coupe studio render from HORIZON LEGENDS"
+              fetchpriority="high"
+              decoding="async"
+            />
+            <div class="stage-floor-shadow" aria-hidden="true"></div>
+            <div class="stage-horizon-line" aria-hidden="true"></div>
+          </div>
+
+          <div class="stage-controls">
+            <div class="car-switcher glass-pill" role="tablist" aria-label="Preview playable vehicle">
+              <span class="switcher-thumb" id="switcher-thumb" aria-hidden="true"></span>
+              <button class="switcher-btn is-active" type="button" role="tab" aria-selected="true" data-car="bmw">
+                BMW M8 Coupe
+              </button>
+              <button class="switcher-btn" type="button" role="tab" aria-selected="false" data-car="mustang">
+                Ford Mustang GT
+              </button>
+            </div>
+            <p class="stage-spec" id="hero-car-spec">
+              1,650 kg · 290 km/h · Clearcoat ReflectionProbe · Live swap <kbd>G</kbd>
+            </p>
+          </div>
+        </div>
+
+        <!-- Minimal telemetry stat strip -->
+        <dl class="hero-stats glass-surface hero-enter">
+          <div class="stat-item">
+            <dt>Circuit Loop</dt>
+            <dd>~2.8 km</dd>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <dt>Biomes</dt>
+            <dd>6 Seamless</dd>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <dt>Vehicles</dt>
+            <dd>2 Playable</dd>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <dt>Frame Target</dt>
+            <dd>60 FPS</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 2. Key Features Grid -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-kicker">Architecture & Craft</span>
+          <h2 id="features-title" class="section-title">Engineered for the open road.</h2>
+          <p class="section-subtitle">
+            Every system inside HORIZON LEGENDS balances realistic automotive presence with crisp 60 FPS responsiveness on integrated and mobile GPUs.
+          </p>
+        </header>
+
+        <div class="features-grid">
+          <article class="glass-card feature-card sheen reveal" data-tilt>
+            <div class="card-top">
+              <span class="icon-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 16l1.8-5.4A3 3 0 0 1 9.65 8.5h4.7a3 3 0 0 1 2.85 2.1L19 16" />
+                  <path d="M3.5 16h17v2a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-.5h-9v.5A1.5 1.5 0 0 1 6 19.5H5A1.5 1.5 0 0 1 3.5 18v-2Z" />
+                  <circle cx="7.5" cy="14" r="0.8" fill="currentColor" />
+                  <circle cx="16.5" cy="14" r="0.8" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="card-index">01</span>
+            </div>
+            <h3 class="card-title">High-Fidelity Physics &amp; BMW M8</h3>
+            <p class="card-body">
+              Clearcoat reflections via real-time <code>ReflectionProbe</code>, Forward+ Vulkan rendering, and a tuned 60 Hz 4-wheel <code>VehicleBody3D</code> chassis delivering planted cornering, speed-sensitive steering, and handbrake drift feel.
+            </p>
+            <ul class="tag-row" aria-label="Highlights">
+              <li>BMW M8 Coupe</li>
+              <li>Ford Mustang GT</li>
+              <li>Forward+ Vulkan</li>
+            </ul>
+          </article>
+
+          <article class="glass-card feature-card sheen reveal" data-tilt>
+            <div class="card-top">
+              <span class="icon-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 18l5.5-8.5L13 15l3.5-5L21 18H3Z" />
+                  <path d="M16.5 6.5a2 2 0 1 1 0.01 0" />
+                </svg>
+              </span>
+              <span class="card-index">02</span>
+            </div>
+            <h3 class="card-title">Open-World Loop &amp; Stunts</h3>
+            <p class="card-body">
+              A seamless Catmull-Rom closed loop with zero dead ends connecting Highland Valley, City District, Pine Forest, Alpine Tunnel, Coastal Sea-Bridge, and Jungle Valley — complete with the Mega Stunt Ramp and Mountain Climb.
+            </p>
+            <ul class="tag-row" aria-label="Highlights">
+              <li>Highland Valley</li>
+              <li>City District</li>
+              <li>Mega Stunt Ramp</li>
+            </ul>
+          </article>
+
+          <article class="glass-card feature-card sheen reveal" data-tilt>
+            <div class="card-top">
+              <span class="icon-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+                  <circle cx="12" cy="12" r="6" />
+                  <path d="M12 9v3l2 1.5" />
+                </svg>
+              </span>
+              <span class="card-index">03</span>
+            </div>
+            <h3 class="card-title">Missions &amp; On-Foot Mode</h3>
+            <p class="card-body">
+              Chase persistent personal bests across Checkpoint Sprint Races, Top-Speed Trap Gates, airborne Mega Ramp jumps, Hill Trials, and Drift Zones — designed alongside an upcoming Enter/Exit Car on-foot mode.
+            </p>
+            <ul class="tag-row" aria-label="Highlights">
+              <li>Sprint Races</li>
+              <li>Speed Traps</li>
+              <li>Drift &amp; On-Foot</li>
+            </ul>
+          </article>
+
+          <article class="glass-card feature-card sheen reveal" data-tilt>
+            <div class="card-top">
+              <span class="icon-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="4" width="16" height="16" rx="5" />
+                  <path d="M4.8 14.5 14.5 4.8" opacity="0.55" />
+                  <path d="M8.5 19.5 19.5 8.5" opacity="0.35" />
+                </svg>
+              </span>
+              <span class="card-index">04</span>
+            </div>
+            <h3 class="card-title">Liquid Glass UI</h3>
+            <p class="card-body">
+              Custom <code>liquid_glass.gdshader</code> HUD built for silky 60 FPS on Intel Arc: 9-tap mipmapped Poisson frosted blur, rounded SDF edge refraction, crisp <code>1px</code> milky-white rims, and animated sheen sweeps.
+            </p>
+            <ul class="tag-row" aria-label="Highlights">
+              <li>Real-Time Shader</li>
+              <li>SDF Refraction</li>
+              <li>60 FPS Motion</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Open World Circuit -->
+    <section class="section" id="world" aria-labelledby="world-title">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-kicker">Grand Tour Circuit</span>
+          <h2 id="world-title" class="section-title">One loop. Six distinct worlds.</h2>
+          <p class="section-subtitle">
+            Plotted directly from the live <code>road_network.gd</code> spline. Select a landmark to inspect elevation, terrain, and active events.
+          </p>
+        </header>
+
+        <div class="world-layout">
+          <div class="glass-card world-map-card reveal">
+            <div class="map-header">
+              <span class="map-label">GRAND TOUR · ~2.8 KM CLOSED LOOP</span>
+              <span class="map-compass" aria-hidden="true">N ↑</span>
+            </div>
+
+            <div class="map-canvas-wrap">
+              <svg id="circuit-svg" class="circuit-svg" viewBox="80 55 645 565" role="img" aria-label="Interactive closed-loop map of HORIZON LEGENDS showing six biomes and two stunt landmarks">
+                <defs>
+                  <linearGradient id="road-grad" x1="120" y1="540" x2="670" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#D8DCE2" stop-opacity="0.7" />
+                    <stop offset="48%" stop-color="#F5F4F0" stop-opacity="0.95" />
+                    <stop offset="100%" stop-color="#C8323F" stop-opacity="0.88" />
+                  </linearGradient>
+                  <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Subtle topographic reference grid -->
+                <g class="map-grid" opacity="0.14" stroke="#F5F4F0" stroke-width="0.75">
+                  <line x1="80" y1="150" x2="725" y2="150" stroke-dasharray="4 8" />
+                  <line x1="80" y1="300" x2="725" y2="300" stroke-dasharray="4 8" />
+                  <line x1="80" y1="450" x2="725" y2="450" stroke-dasharray="4 8" />
+                  <line x1="220" y1="55" x2="220" y2="620" stroke-dasharray="4 8" />
+                  <line x1="400" y1="55" x2="400" y2="620" stroke-dasharray="4 8" />
+                  <line x1="580" y1="55" x2="580" y2="620" stroke-dasharray="4 8" />
+                </g>
+
+                <!-- Alpine Lake silhouette -->
+                <ellipse cx="459" cy="153" rx="44" ry="26" fill="#1E2836" fill-opacity="0.48" stroke="#9FB1C8" stroke-opacity="0.28" stroke-width="1" />
+                <text x="459" y="156" text-anchor="middle" fill="#D8DCE2" fill-opacity="0.55" font-size="9.5" letter-spacing="1.4">LAKE</text>
+
+                <!-- Actual Catmull-Rom road spline from road_network.gd -->
+                <path
+                  id="circuit-halo"
+                  d="M 373.2,416.2 L 374.1,413.2 L 374.3,410.6 L 374.2,408.2 L 373.8,405.8 L 373.4,403.3 L 373.2,400.4 L 373.3,397.5 L 373.7,394.8 L 374.0,392.0 L 374.1,388.6 L 373.9,384.1 L 373.2,378.1 L 371.9,370.4 L 370.4,361.4 L 368.4,351.3 L 366.1,340.5 L 363.4,329.2 L 360.3,317.8 L 356.2,305.9 L 351.0,293.4 L 345.4,280.4 L 340.2,267.3 L 336.1,254.2 L 333.9,241.5 L 333.4,229.0 L 334.0,216.4 L 335.8,203.8 L 338.7,191.5 L 342.8,179.7 L 348.2,168.5 L 354.9,157.5 L 363.0,146.4 L 372.3,135.8 L 382.6,126.1 L 393.7,117.8 L 405.4,111.3 L 418.0,106.6 L 431.8,103.5 L 446.5,101.7 L 461.5,101.1 L 476.5,101.6 L 491.2,103.0 L 505.6,105.5 L 520.3,109.0 L 535.0,113.6 L 549.4,119.2 L 563.5,125.9 L 577.0,133.5 L 590.2,142.3 L 603.5,152.3 L 616.3,163.2 L 628.4,175.0 L 639.2,187.4 L 648.5,200.2 L 656.1,213.7 L 662.4,227.9 L 667.5,242.7 L 671.5,258.0 L 674.7,273.5 L 677.1,289.2 L 678.6,305.0 L 679.1,321.3 L 678.7,337.8 L 677.5,354.5 L 675.7,371.1 L 673.5,387.6 L 671.3,404.3 L 668.9,421.3 L 665.9,438.3 L 661.9,454.9 L 656.2,471.0 L 648.5,486.1 L 638.5,500.8 L 626.5,515.3 L 613.0,529.2 L 598.2,542.0 L 582.5,553.2 L 566.3,562.4 L 549.2,569.2 L 531.0,574.0 L 512.0,577.2 L 492.2,579.3 L 472.1,580.6 L 451.8,581.4 L 431.1,581.7 L 409.6,580.9 L 387.7,579.4 L 365.8,577.3 L 344.1,574.7 L 323.1,571.9 L 302.5,569.0 L 281.8,566.0 L 261.5,562.6 L 241.7,558.4 L 222.8,553.1 L 205.1,546.5 L 187.8,538.4 L 170.4,529.1 L 154.0,518.7 L 139.3,507.4 L 127.5,495.4 L 119.3,482.9 L 115.2,468.1 L 114.3,450.4 L 116.2,431.9 L 120.4,414.9 L 126.4,401.6 L 133.6,394.0 L 143.0,393.6 L 155.0,398.9 L 168.7,407.9 L 183.4,418.4 L 198.2,428.2 L 212.3,435.3 L 226.0,440.1 L 240.2,444.5 L 254.4,448.3 L 268.4,451.3 L 281.9,453.4 L 294.5,454.4 L 306.7,454.0 L 318.7,452.3 L 330.1,449.7 L 340.7,446.5 L 349.9,443.1 L 357.5,439.7 L 363.0,436.2 L 366.8,432.3 L 369.3,428.1 L 370.9,423.8 L 372.0,419.8 Z"
+                  fill="none"
+                  stroke="#F5F4F0"
+                  stroke-opacity="0.10"
+                  stroke-width="14"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+                <path
+                  id="circuit-path"
+                  d="M 373.2,416.2 L 374.1,413.2 L 374.3,410.6 L 374.2,408.2 L 373.8,405.8 L 373.4,403.3 L 373.2,400.4 L 373.3,397.5 L 373.7,394.8 L 374.0,392.0 L 374.1,388.6 L 373.9,384.1 L 373.2,378.1 L 371.9,370.4 L 370.4,361.4 L 368.4,351.3 L 366.1,340.5 L 363.4,329.2 L 360.3,317.8 L 356.2,305.9 L 351.0,293.4 L 345.4,280.4 L 340.2,267.3 L 336.1,254.2 L 333.9,241.5 L 333.4,229.0 L 334.0,216.4 L 335.8,203.8 L 338.7,191.5 L 342.8,179.7 L 348.2,168.5 L 354.9,157.5 L 363.0,146.4 L 372.3,135.8 L 382.6,126.1 L 393.7,117.8 L 405.4,111.3 L 418.0,106.6 L 431.8,103.5 L 446.5,101.7 L 461.5,101.1 L 476.5,101.6 L 491.2,103.0 L 505.6,105.5 L 520.3,109.0 L 535.0,113.6 L 549.4,119.2 L 563.5,125.9 L 577.0,133.5 L 590.2,142.3 L 603.5,152.3 L 616.3,163.2 L 628.4,175.0 L 639.2,187.4 L 648.5,200.2 L 656.1,213.7 L 662.4,227.9 L 667.5,242.7 L 671.5,258.0 L 674.7,273.5 L 677.1,289.2 L 678.6,305.0 L 679.1,321.3 L 678.7,337.8 L 677.5,354.5 L 675.7,371.1 L 673.5,387.6 L 671.3,404.3 L 668.9,421.3 L 665.9,438.3 L 661.9,454.9 L 656.2,471.0 L 648.5,486.1 L 638.5,500.8 L 626.5,515.3 L 613.0,529.2 L 598.2,542.0 L 582.5,553.2 L 566.3,562.4 L 549.2,569.2 L 531.0,574.0 L 512.0,577.2 L 492.2,579.3 L 472.1,580.6 L 451.8,581.4 L 431.1,581.7 L 409.6,580.9 L 387.7,579.4 L 365.8,577.3 L 344.1,574.7 L 323.1,571.9 L 302.5,569.0 L 281.8,566.0 L 261.5,562.6 L 241.7,558.4 L 222.8,553.1 L 205.1,546.5 L 187.8,538.4 L 170.4,529.1 L 154.0,518.7 L 139.3,507.4 L 127.5,495.4 L 119.3,482.9 L 115.2,468.1 L 114.3,450.4 L 116.2,431.9 L 120.4,414.9 L 126.4,401.6 L 133.6,394.0 L 143.0,393.6 L 155.0,398.9 L 168.7,407.9 L 183.4,418.4 L 198.2,428.2 L 212.3,435.3 L 226.0,440.1 L 240.2,444.5 L 254.4,448.3 L 268.4,451.3 L 281.9,453.4 L 294.5,454.4 L 306.7,454.0 L 318.7,452.3 L 330.1,449.7 L 340.7,446.5 L 349.9,443.1 L 357.5,439.7 L 363.0,436.2 L 366.8,432.3 L 369.3,428.1 L 370.9,423.8 L 372.0,419.8 Z"
+                  fill="none"
+                  stroke="url(#road-grad)"
+                  stroke-width="3.2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+
+                <!-- Live moving tracer beacon -->
+                <circle id="circuit-runner" r="5" cx="373.2" cy="392.7" fill="#F5F4F0" filter="url(#soft-glow)" />
+
+                <!-- Interactive Biome & Stunt Nodes -->
+                <g class="map-nodes" id="map-nodes">
+                  <g class="map-node is-active" data-biome="highland" tabindex="0" role="button" aria-label="Highland Valley">
+                    <circle class="node-pulse" cx="373" cy="393" r="14" />
+                    <circle class="node-dot" cx="373" cy="393" r="6" />
+                    <text x="392" y="397" class="node-label">HIGHLAND</text>
+                  </g>
+                  <g class="map-node" data-biome="pine" tabindex="0" role="button" aria-label="Pine Forest">
+                    <circle class="node-pulse" cx="334" cy="242" r="14" />
+                    <circle class="node-dot" cx="334" cy="242" r="6" />
+                    <text x="352" y="232" class="node-label">PINE FOREST</text>
+                  </g>
+                  <g class="map-node" data-biome="alpine" tabindex="0" role="button" aria-label="Alpine Pass and Tunnel">
+                    <circle class="node-pulse" cx="448" cy="107" r="14" />
+                    <circle class="node-dot" cx="448" cy="107" r="6" />
+                    <text x="448" y="86" text-anchor="middle" class="node-label">ALPINE TUNNEL</text>
+                  </g>
+                  <g class="map-node" data-biome="city" tabindex="0" role="button" aria-label="City District">
+                    <circle class="node-pulse" cx="675" cy="338" r="14" />
+                    <circle class="node-dot" cx="675" cy="338" r="6" />
+                    <text x="655" y="342" text-anchor="end" class="node-label">CITY DISTRICT</text>
+                  </g>
+                  <g class="map-node" data-biome="coastal" tabindex="0" role="button" aria-label="Coastal Sea-Bridge">
+                    <circle class="node-pulse" cx="452" cy="581" r="14" />
+                    <circle class="node-dot" cx="452" cy="581" r="6" />
+                    <text x="452" y="606" text-anchor="middle" class="node-label">COASTAL BRIDGE</text>
+                  </g>
+                  <g class="map-node" data-biome="jungle" tabindex="0" role="button" aria-label="Jungle Valley">
+                    <circle class="node-pulse" cx="134" cy="439" r="14" />
+                    <circle class="node-dot" cx="134" cy="439" r="6" />
+                    <text x="154" y="443" class="node-label">JUNGLE</text>
+                  </g>
+                  <g class="map-node node-stunt" data-biome="ramp" tabindex="0" role="button" aria-label="Mega Stunt Ramp">
+                    <circle class="node-pulse" cx="470" cy="367" r="13" />
+                    <rect class="node-diamond" x="465" y="362" width="10" height="10" transform="rotate(45 470 367)" />
+                    <text x="488" y="371" class="node-label node-label-accent">STUNT RAMP</text>
+                  </g>
+                  <g class="map-node node-stunt" data-biome="mountain" tabindex="0" role="button" aria-label="Stunt Mountain Climb">
+                    <circle class="node-pulse" cx="270" cy="246" r="13" />
+                    <polygon class="node-tri" points="270,238 278,252 262,252" />
+                    <text x="252" y="250" text-anchor="end" class="node-label node-label-accent">MTN CLIMB</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="map-legend">
+              <span><i class="legend-dot legend-biome"></i>Circuit Biome</span>
+              <span><i class="legend-dot legend-stunt"></i>Stunt Landmark</span>
+              <span class="map-hint">Click any node to explore</span>
+            </div>
+          </div>
+
+          <div class="world-side reveal">
+            <article class="glass-card biome-detail" id="biome-detail" aria-live="polite">
+              <div class="biome-meta">
+                <span class="biome-badge" id="biome-badge">SECTOR 01 · START</span>
+                <span class="biome-elev" id="biome-elev">Elev. +0.1 m</span>
+              </div>
+              <h3 class="biome-name" id="biome-name">Highland Valley</h3>
+              <p class="biome-desc" id="biome-desc">
+                Your dead-flat launch straight framed by rolling emerald hills, weathered roadside posts, and crisp Scots Pine silhouettes — home to the Sprint Race start beacon.
+              </p>
+              <dl class="biome-specs">
+                <div>
+                  <dt>Surface</dt>
+                  <dd id="biome-surface">PBR Asphalt Straight</dd>
+                </div>
+                <div>
+                  <dt>Signature Event</dt>
+                  <dd id="biome-event">Grand Tour Sprint Start</dd>
+                </div>
+              </dl>
+            </article>
+
+            <!-- Compact quick-select pills -->
+            <div class="biome-pills" role="group" aria-label="Quick select world sector">
+              <button class="biome-pill is-active" type="button" data-biome="highland">Highland</button>
+              <button class="biome-pill" type="button" data-biome="pine">Pine Forest</button>
+              <button class="biome-pill" type="button" data-biome="alpine">Alpine</button>
+              <button class="biome-pill" type="button" data-biome="city">City</button>
+              <button class="biome-pill" type="button" data-biome="coastal">Coastal</button>
+              <button class="biome-pill" type="button" data-biome="jungle">Jungle</button>
+              <button class="biome-pill pill-stunt" type="button" data-biome="ramp">Mega Ramp</button>
+              <button class="biome-pill pill-stunt" type="button" data-biome="mountain">Mtn Climb</button>
+            </div>
+
+            <!-- Controls glass strip -->
+            <div class="glass-card controls-card">
+              <div class="controls-heading">Quick Controls (PC)</div>
+              <ul class="controls-grid">
+                <li><kbd>W A S D</kbd><span>Drive &amp; Steer</span></li>
+                <li><kbd>Space</kbd><span>Handbrake Drift</span></li>
+                <li><kbd>G</kbd><span>Swap M8 / Mustang</span></li>
+                <li><kbd>E</kbd><span>Start Event</span></li>
+                <li><kbd>C</kbd><span>Switch Camera</span></li>
+                <li><kbd>M</kbd><span>Quick Travel Map</span></li>
+                <li><kbd>T</kbd><span>Time of Day</span></li>
+                <li><kbd>V</kbd><kbd>L</kbd><span>Weather · Lights</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Screenshots & Renders Showcase -->
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-kicker">Showcase Gallery</span>
+          <h2 id="gallery-title" class="section-title">Frames from the garage &amp; world.</h2>
+          <p class="section-subtitle">
+            Optimized asset and scene renders pulled straight from the HORIZON LEGENDS Blender &amp; Godot 4 project. Click any frame to inspect in full resolution.
+          </p>
+        </header>
+
+        <div class="gallery-grid">
+          <figure class="glass-card gallery-card sheen reveal">
+            <button
+              class="gallery-trigger"
+              type="button"
+              data-index="0"
+              aria-label="Inspect BMW M8 Coupe Studio Render in lightbox"
+            >
+              <div class="gallery-media">
+                <img
+                  src="./assets/gallery-bmw-m8.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Obsidian black BMW M8 Coupe with white headlights and crimson calipers"
+                />
+                <span class="media-badge">Studio Render</span>
+                <span class="media-zoom" aria-hidden="true">↗</span>
+              </div>
+              <figcaption class="gallery-caption">
+                <div>
+                  <strong>BMW M8 Coupe</strong>
+                  <span>Clearcoat obsidian bodywork, crimson calipers &amp; cabin trim</span>
+                </div>
+              </figcaption>
+            </button>
+          </figure>
+
+          <figure class="glass-card gallery-card sheen reveal">
+            <button
+              class="gallery-trigger"
+              type="button"
+              data-index="1"
+              aria-label="Inspect Ford Mustang GT Studio Render in lightbox"
+            >
+              <div class="gallery-media">
+                <img
+                  src="./assets/gallery-mustang-gt.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Black Ford Mustang GT with red interior seats and tri-bar headlights"
+                />
+                <span class="media-badge">Studio Render</span>
+                <span class="media-zoom" aria-hidden="true">↗</span>
+              </div>
+              <figcaption class="gallery-caption">
+                <div>
+                  <strong>Ford Mustang GT</strong>
+                  <span>Live-switchable V8 coupe with sculpted rear diffuser (press G)</span>
+                </div>
+              </figcaption>
+            </button>
+          </figure>
+
+          <figure class="glass-card gallery-card sheen reveal">
+            <button
+              class="gallery-trigger"
+              type="button"
+              data-index="2"
+              aria-label="Inspect Highland Loop Scene Render in lightbox"
+            >
+              <div class="gallery-media">
+                <img
+                  src="./assets/gallery-highland-loop.webp"
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Ford Mustang GT rear view and oncoming BMW M8 Coupe on a winding Highland road"
+                />
+                <span class="media-badge">Scene Render</span>
+                <span class="media-zoom" aria-hidden="true">↗</span>
+              </div>
+              <figcaption class="gallery-caption">
+                <div>
+                  <strong>Highland Loop — Early Scene</strong>
+                  <span>Mustang GT taillights meeting the oncoming M8 Coupe</span>
+                </div>
+              </figcaption>
+            </button>
+          </figure>
+
+          <figure class="glass-card gallery-card sheen reveal">
+            <button
+              class="gallery-trigger"
+              type="button"
+              data-index="3"
+              aria-label="Inspect Scots Pine Foliage Render in lightbox"
+            >
+              <div class="gallery-media">
+                <img
+                  src="./assets/gallery-scots-pine.webp"
+                  width="960"
+                  height="540"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Detailed Scots Pine tree asset rendered against an obsidian mist backdrop"
+                />
+                <span class="media-badge">Asset Render</span>
+                <span class="media-zoom" aria-hidden="true">↗</span>
+              </div>
+              <figcaption class="gallery-caption">
+                <div>
+                  <strong>Scots Pine Foliage</strong>
+                  <span>Baked needle canopy instanced via MultiMesh across the valley</span>
+                </div>
+              </figcaption>
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Download & Releases Section -->
+    <section class="section" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-kicker">Releases</span>
+          <h2 id="download-title" class="section-title">Get HORIZON LEGENDS.</h2>
+          <p class="section-subtitle">
+            Early alpha builds are free to play while the open world, missions, and on-foot systems continue evolving.
+          </p>
+        </header>
+
+        <div class="download-grid">
+          <!-- Android APK Card -->
+          <article class="glass-card download-card sheen reveal" id="android-card">
+            <div class="dl-head">
+              <div class="dl-platform">
+                <span class="icon-chip icon-chip-lg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 9a4 4 0 0 1 8 0v1H8V9Z" />
+                    <path d="M7 10h10v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7Z" />
+                    <path d="M9 5.5 7.5 4M15 5.5 16.5 4" />
+                    <circle cx="10.2" cy="7.9" r="0.5" fill="currentColor" />
+                    <circle cx="13.8" cy="7.9" r="0.5" fill="currentColor" />
+                    <path d="M4.5 11v4M19.5 11v4" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="dl-title">Android APK</h3>
+                  <span class="dl-channel">GitHub Releases</span>
+                </div>
+              </div>
+              <span class="version-badge">v0.1 Alpha</span>
+            </div>
+
+            <p class="dl-summary">
+              Tuned with Godot 4's Mobile renderer, touch-ready scaling, and lightweight mipmapped glass shaders.
+            </p>
+
+            <div class="dl-meta">
+              <span class="dl-meta-label">Requirements</span>
+              <ul>
+                <li>Android 9.0 (Pie) or newer · 64-bit ARM</li>
+                <li>Vulkan or OpenGL ES 3.0 capable GPU</li>
+                <li>4 GB RAM min · ~250 MB free storage</li>
+              </ul>
+            </div>
+
+            <div class="dl-steps">
+              <span class="dl-meta-label">Install Steps</span>
+              <ol>
+                <li>Download <code>horizon-legends-v0.1-alpha.apk</code> from GitHub Releases.</li>
+                <li>Allow <em>Install unknown apps</em> for your browser or file manager.</li>
+                <li>Open the APK, tap <strong>Install</strong>, and launch HORIZON LEGENDS.</li>
+              </ol>
+            </div>
+
+            <div class="dl-actions">
+              <a
+                class="btn btn-primary btn-block magnetic sheen"
+                id="btn-download-android"
+                href="#release-notes"
+                data-platform="android"
+              >
+                <span>Download APK (GitHub Releases)</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <span class="dl-note" id="android-status-note">Alpha binary slot ready — plug in release URL via <code>app.js</code></span>
+            </div>
+          </article>
+
+          <!-- Linux PC Card -->
+          <article class="glass-card download-card sheen reveal" id="linux-card">
+            <div class="dl-head">
+              <div class="dl-platform">
+                <span class="icon-chip icon-chip-lg" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="4" width="19" height="13" rx="2.5" />
+                    <path d="M8 20h8M12 17v3" />
+                    <path d="m7.5 9.5 2 2-2 2M11.5 13.5h4" />
+                  </svg>
+                </span>
+                <div>
+                  <h3 class="dl-title">Linux PC Build</h3>
+                  <span class="dl-channel">Itch.io / GitHub Releases</span>
+                </div>
+              </div>
+              <span class="version-badge">v0.1 Alpha</span>
+            </div>
+
+            <p class="dl-summary">
+              Full Forward+ Vulkan build with real-time car reflections, 2048 soft shadows, and Low / Medium / High presets.
+            </p>
+
+            <div class="dl-meta">
+              <span class="dl-meta-label">Requirements</span>
+              <ul>
+                <li>64-bit Linux (Ubuntu, Arch, Fedora, SteamOS)</li>
+                <li>Vulkan 1.2 GPU (Intel Arc, AMD, or NVIDIA)</li>
+                <li>8 GB RAM recommended · 60 Hz display</li>
+              </ul>
+            </div>
+
+            <div class="dl-steps">
+              <span class="dl-meta-label">Install Steps</span>
+              <ol>
+                <li>Download the Linux archive from Itch.io or GitHub Releases.</li>
+                <li>Extract and run <code>chmod +x HorizonLegends.x86_64</code>.</li>
+                <li>Launch directly or press <code>F5</code> in Godot 4.3+ from source.</li>
+              </ol>
+            </div>
+
+            <div class="dl-actions">
+              <a
+                class="btn btn-glass btn-block magnetic sheen"
+                id="btn-download-linux"
+                href="#release-notes"
+                data-platform="linux"
+              >
+                <span>Download Linux Build (Itch.io / GitHub)</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <span class="dl-note" id="linux-status-note">Alpha binary slot ready — plug in release URL via <code>app.js</code></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. Minimal Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-credit">
+        Built with Godot 4 &amp; Blender · By <strong>Srijan (SRJ Nova)</strong>
+      </p>
+      <div class="footer-links">
+        <a class="footer-pill" id="footer-github" href="https://github.com" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="footer-pill" id="footer-itch" href="https://itch.io" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 5.5h15l1.5 3.8a2.2 2.2 0 0 1-4.1 1.4 2.2 2.2 0 0 1-4 0 2.2 2.2 0 0 1-1.8 0 2.2 2.2 0 0 1-4 0A2.2 2.2 0 0 1 3 9.3L4.5 5.5Z" />
+            <path d="M5.5 11.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-7.5" />
+            <path d="M9.5 15.5h5" />
+          </svg>
+          <span>Itch.io</span>
+        </a>
+        <a class="footer-pill" href="#hero" aria-label="Back to top">Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native <dialog> Gallery Lightbox -->
+  <dialog id="lightbox" class="glass-dialog lightbox" aria-label="Render viewer">
+    <div class="lightbox-shell glass-surface">
+      <div class="lightbox-bar">
+        <span class="lightbox-counter" id="lightbox-counter">1 / 4</span>
+        <span class="lightbox-badge" id="lightbox-badge">Studio Render</span>
+        <button class="icon-btn" id="lightbox-close" type="button" aria-label="Close viewer">✕</button>
+      </div>
+      <div class="lightbox-media">
+        <button class="nav-arrow nav-prev" id="lightbox-prev" type="button" aria-label="Previous render">‹</button>
+        <img id="lightbox-img" src="./assets/gallery-bmw-m8.webp" width="960" height="540" alt="" />
+        <button class="nav-arrow nav-next" id="lightbox-next" type="button" aria-label="Next render">›</button>
+      </div>
+      <div class="lightbox-caption">
+        <strong id="lightbox-title">BMW M8 Coupe</strong>
+        <p id="lightbox-desc"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native <dialog> Release Notes / Placeholder Download Helper -->
+  <dialog id="release-dialog" class="glass-dialog release-dialog" aria-labelledby="release-dialog-title">
+    <div class="release-shell glass-surface">
+      <div class="lightbox-bar">
+        <span class="version-badge">v0.1 Alpha</span>
+        <button class="icon-btn" id="release-close" type="button" aria-label="Close release notes">✕</button>
+      </div>
+      <h3 id="release-dialog-title" class="release-title">Build Upload Pending</h3>
+      <p id="release-dialog-body" class="release-body">
+        This page is ready to serve your first HORIZON LEGENDS binary as soon as you publish it to GitHub Releases or Itch.io.
+      </p>
+      <div class="code-box">
+        <code id="release-cmd">gh release create v0.1-alpha horizon-legends-v0.1-alpha.apk --title "HORIZON LEGENDS v0.1 Alpha"</code>
+        <button class="btn btn-glass btn-sm" id="copy-release-cmd" type="button">Copy</button>
+      </div>
+      <p class="release-hint">
+        After uploading, paste your real download URL into <code>RELEASE_CONFIG</code> at the top of <code>app.js</code> (or re-run <code>./deploy.sh</code>).
+      </p>
+    </div>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
